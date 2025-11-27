@@ -1,4 +1,6 @@
 import pytest
+import os
+from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from pathlib import Path
@@ -33,3 +35,33 @@ def session_driver():
     driver = webdriver.Chrome()
     yield driver
     driver.quit()
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """
+    Hook to capture screenshot on test failure.
+    """
+    outcome = yield
+    result = outcome.get_result()
+
+    if result.when == "call" and result.failed:
+        driver = item.funcargs.get("driver")
+        if driver:
+            # Ensure screenshots folder exists
+            screenshots_dir = os.path.join(os.getcwd(), "screenshots")
+            os.makedirs(screenshots_dir, exist_ok=True)
+
+            # File name with timestamp and test name
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            screenshot_file = os.path.join(screenshots_dir, f"{item.name}_{timestamp}.png")
+            
+            # Take screenshot
+            driver.save_screenshot(screenshot_file)
+            print(f"❌ Test '{item.name}' failed. Screenshot saved in 'screenshots/{item.name}_{timestamp}.png'")
+            
+            # Attach to Allure report if Allure is installed
+            try:
+                import allure
+                allure.attach.file(screenshot_file, attachment_type=allure.attachment_type.PNG)
+            except ImportError:
+                pass
