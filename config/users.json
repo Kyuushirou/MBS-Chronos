@@ -1,0 +1,10 @@
+{
+    "tass_test_user": {
+        "email": "jstump.chronos@yopmail.com",
+        "password": "ChronosPa$$w0rd01"
+    },
+    "test_user": {
+        "email": "test.user@example.com",
+        "password": "AnotherPassword123"
+    }
+}

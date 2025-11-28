@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+
+# Virtual environment
+venv/
+
+# Pytest
+.pytest_cache/
+
+# Allure results and report
+results/
+report/
+screenshots/
